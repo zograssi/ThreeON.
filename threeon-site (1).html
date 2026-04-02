@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThreeON — AI Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink:   #06080d;
+  --ink1:  #0b0e17;
+  --ink2:  #0f1320;
+  --cyan:  #00c8ff;
+  --c08:   rgba(0,200,255,.08);
+  --c15:   rgba(0,200,255,.15);
+  --c35:   rgba(0,200,255,.35);
+  --wh:    #f0f3f9;
+  --g1:    #7e8aa0;
+  --g2:    #343d52;
+  --ln:    rgba(255,255,255,.055);
+  --lnc:   rgba(0,200,255,.13);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);color:var(--wh);
+  font-family:'DM Sans',sans-serif;font-size:16px;
+  line-height:1.67;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:.005em;
+}
+
+/* PREMIUM BACKGROUND */
+body::before{
+  content:'';position:fixed;inset:0;z-index:9990;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:200px 200px;opacity:.028;mix-blend-mode:overlay;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(175deg,rgba(160,180,210,.018) 0%,transparent 22%),
+    radial-gradient(ellipse 70% 55% at 88% 4%,rgba(10,20,50,.8) 0%,transparent 68%),
+    radial-gradient(ellipse 60% 55% at 8% 98%,rgba(8,12,28,.65) 0%,transparent 65%),
+    radial-gradient(ellipse 45% 65% at 72% 60%,rgba(6,9,20,.45) 0%,transparent 70%);
+}
+
+/* ── TYPOGRAPHY ─────────────────── */
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;font-weight:800;line-height:1.05;letter-spacing:-0.025em}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+/* ── LAYOUT ─────────────────────── */
+.W{max-width:1180px;margin:0 auto;padding:0 40px}
+.sec{padding:128px 0;position:relative;scroll-margin-top:80px}
+.alt{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.008) 0%,transparent 60%),
+    var(--ink1);
+  border-top:1px solid rgba(255,255,255,.07);
+  border-bottom:1px solid rgba(255,255,255,.04);
+  scroll-margin-top:80px;
+}
+
+/* ── CHIP ────────────────────────── */
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:.13em;text-transform:uppercase;
+  color:var(--cyan);padding:5px 14px 5px 10px;
+  border:1px solid var(--lnc);background:var(--c08);
+}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+
+/* ── LOGO ────────────────────────── */
+/*
+  The ThreeON logo is:
+  "Three" (white, Manrope Bold) + power-button-icon (cyan) + "N" (cyan, Manrope Bold)
+  The power icon replaces the letter "O" — same visual weight as the type.
+  Power symbol: arc with gap at top + vertical line through gap.
+*/
+.logo-link{text-decoration:none;display:inline-flex;align-items:center;line-height:1}
+.logo-wrap{
+  font-family:'Manrope',sans-serif;font-weight:800;
+  font-size:28px;letter-spacing:-0.02em;
+  display:inline-flex;align-items:center;gap:0;line-height:1;
+}
+.logo-white{color:#fff}
+.logo-power{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:28px;flex-shrink:0;
+  position:relative;top:0px;
+}
+.logo-cyan{color:var(--cyan)}
+
+/* ── NAV ─────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:66px;
+  background:rgba(6,8,13,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--ln);
+}
+.nav-i{
+  max-width:1180px;margin:0 auto;padding:0 40px;
+  height:100%;display:flex;align-items:center;justify-content:space-between;
+}
+.nav-links{display:flex;gap:4px;list-style:none;align-items:stretch}
+.nav-links>li{position:relative;display:flex;align-items:center}
+.nav-links>li>a{
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  color:var(--g1);text-decoration:none;transition:color .18s;
+  letter-spacing:.01em;padding:8px 14px;display:flex;align-items:center;gap:5px;
+}
+.nav-links>li>a:hover{color:var(--wh)}
+.nav-links>li>a .arr{
+  display:inline-block;width:8px;height:8px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:rotate(45deg) translateY(-2px);opacity:.5;
+  transition:transform .2s,opacity .2s;
+}
+.nav-links>li:hover>a .arr,.nav-links>li.open>a .arr{transform:rotate(-135deg) translateY(-2px);opacity:1}
+
+/* DROPDOWN PANEL */
+.nav-drop{
+  position:absolute;top:calc(100% + 1px);left:50%;
+  transform:translateX(-50%) translateY(-6px);
+  width:360px;
+  background:rgba(9,12,20,.97);
+  border:1px solid rgba(255,255,255,.08);
+  border-top:2px solid var(--cyan);
+  backdrop-filter:blur(24px);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .2s cubic-bezier(.4,0,.2,1),transform .2s cubic-bezier(.4,0,.2,1);
+  z-index:300;
+}
+.nav-links>li:hover .nav-drop,
+.nav-links>li.open .nav-drop{
+  opacity:1;visibility:visible;pointer-events:all;
+  transform:translateX(-50%) translateY(0);
+}
+.nd-head{
+  padding:20px 24px 16px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.nd-head-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--cyan);letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:6px;display:block;
+}
+.nd-head-title{
+  font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;
+  color:var(--wh);letter-spacing:-0.02em;
+}
+.nd-head-sub{font-size:12px;color:var(--g1);margin-top:4px;line-height:1.5}
+.nd-items{padding:12px 0}
+.nd-item{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:10px 24px;transition:background .15s;text-decoration:none;
+}
+.nd-item:hover{background:rgba(0,200,255,.06)}
+.nd-item-num{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--cyan);letter-spacing:.1em;flex-shrink:0;margin-top:2px;
+}
+.nd-item-text h5{
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  color:var(--wh);margin-bottom:2px;
+}
+.nd-item-text p{font-size:11px;color:var(--g1);line-height:1.5}
+.nd-footer{
+  padding:14px 24px;border-top:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nd-footer a{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--cyan);text-decoration:none;letter-spacing:.1em;
+  display:flex;align-items:center;gap:6px;transition:gap .2s;
+}
+.nd-footer a:hover{gap:10px}
+.nbtn{
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  color:var(--ink);background:var(--cyan);
+  padding:10px 22px;border:none;cursor:pointer;text-decoration:none;
+  transition:all .2s;letter-spacing:.01em;
+}
+.nbtn:hover{background:#fff;box-shadow:0 0 30px var(--c35)}
+
+/* ── CUSTOM CURSOR ───────────────── */
+*{cursor:none !important}
+#cur{
+  position:fixed;width:10px;height:10px;border-radius:50%;
+  background:var(--cyan);pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .18s,height .18s,background .18s,opacity .18s;
+  box-shadow:0 0 12px var(--cyan);
+}
+#cur-ring{
+  position:fixed;width:36px;height:36px;border-radius:50%;
+  border:1px solid var(--cyan);pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);opacity:.5;
+  transition:width .35s cubic-bezier(.4,0,.2,1),
+             height .35s cubic-bezier(.4,0,.2,1),
+             opacity .35s,border-color .35s;
+}
+body:has(a:hover) #cur,
+body:has(button:hover) #cur{
+  width:16px;height:16px;background:#fff;box-shadow:0 0 20px var(--cyan);
+}
+body:has(a:hover) #cur-ring,
+body:has(button:hover) #cur-ring{
+  width:52px;height:52px;opacity:.25;border-color:#fff;
+}
+
+/* ── BUTTONS ─────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;
+  color:var(--ink);background:var(--cyan);
+  padding:15px 30px;text-decoration:none;border:none;cursor:none;
+  transition:all .22s;letter-spacing:.01em;
+}
+.btn:hover{background:#fff;box-shadow:0 0 40px var(--c35);transform:translateY(-1px)}
+.btn svg{transition:transform .2s}
+.btn:hover svg{transform:translateX(4px)}
+.btn-o{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Manrope',sans-serif;font-weight:600;font-size:15px;
+  color:var(--g1);background:transparent;
+  padding:14px 28px;text-decoration:none;border:1px solid var(--g2);
+  cursor:none;transition:all .2s;
+}
+.btn-o:hover{border-color:var(--c35);color:var(--wh)}
+
+/* ── HERO GRID ───────────────────── */
+.hg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,200,255,.016) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,200,255,.016) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 85% 60% at 50% 0%,black 10%,transparent 70%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 60% at 50% 0%,black 10%,transparent 70%);
+}
+/* Hero spotlight: cold steel-blue, subtle */
+.hrad{
+  position:absolute;top:-20%;left:-12%;width:900px;height:900px;
+  background:
+    radial-gradient(ellipse 55% 55% at 35% 40%,rgba(0,200,255,.045) 0%,transparent 65%),
+    radial-gradient(ellipse 40% 50% at 15% 20%,rgba(30,60,120,.18) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+/* Thin horizontal scanline accent — very subtle industrial feel */
+.hg::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(255,255,255,.0045) 3px,
+    rgba(255,255,255,.0045) 4px
+  );
+}
+
+/* ── HERO ────────────────────────── */
+.hero-outer{position:relative;overflow:hidden}
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:flex-start;
+  padding:118px 40px 80px;
+  max-width:1180px;margin:0 auto;position:relative;z-index:1;
+}
+.hero h1{
+  font-size:clamp(54px,7.2vw,108px);
+  font-weight:900;line-height:.96;
+  letter-spacing:-0.035em;max-width:880px;margin-bottom:30px;
+}
+.hero h1 .ac{color:var(--cyan)}
+.hero h1 .thin{
+  font-family:'DM Sans',sans-serif;font-weight:300;
+  font-style:italic;color:var(--g1);letter-spacing:-0.01em;
+  font-size:.82em;
+}
+.hero-sub{font-size:18px;color:var(--g1);max-width:510px;line-height:1.75;margin-bottom:46px}
+.hero-act{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+
+/* ── STATS ───────────────────────── */
+.stats-bar{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.01) 0%,transparent 50%),
+    var(--ink1);
+  border-top:1px solid rgba(255,255,255,.07);
+  border-bottom:1px solid rgba(255,255,255,.035);
+}
+.stats-i{
+  max-width:1180px;margin:0 auto;padding:0 40px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.si{padding:38px 30px;border-right:1px solid var(--ln);position:relative;cursor:default}
+.si:last-child{border-right:none}
+.si::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cyan);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.si:hover::before{transform:scaleX(1)}
+.si-v{font-family:'Manrope',sans-serif;font-size:50px;font-weight:900;color:var(--cyan);line-height:1;display:block;letter-spacing:-0.04em}
+.si-l{font-size:13px;color:var(--g1);margin-top:6px;line-height:1.5;font-family:'DM Sans',sans-serif}
+
+/* ── SECTION HEADER ─────────────── */
+.sh{margin-bottom:76px}
+.sh .chip{margin-bottom:26px}
+.sh h2{font-size:clamp(36px,4.8vw,66px);max-width:700px}
+.sh p{font-size:17px;color:var(--g1);max-width:530px;margin-top:16px;line-height:1.78}
+.shc{text-align:center}.shc h2,.shc p{margin:0 auto}
+.shc p{margin-top:16px}
+
+/* ── PROBLEM ─────────────────────── */
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln);border:1px solid var(--ln)}
+.pc{background:var(--ink);padding:50px 46px;position:relative;overflow:hidden;transition:background .25s;cursor:default}
+.pc:hover{background:rgba(0,200,255,.025)}
+.pc-n{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--g2);letter-spacing:.12em;margin-bottom:26px;display:block}
+.pc-icon{width:42px;height:42px;border:1px solid var(--lnc);display:flex;align-items:center;justify-content:center;color:var(--cyan);margin-bottom:22px}
+.pc h3{font-family:'Manrope',sans-serif;font-size:27px;font-weight:800;margin-bottom:11px;letter-spacing:-0.02em}
+.pc p{font-size:14px;color:var(--g1);line-height:1.76}
+.pc-line{position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.pc:hover .pc-line{transform:scaleX(1)}
+
+/* ── BELIEF ──────────────────────── */
+.bel-g{display:grid;grid-template-columns:1fr 1fr;gap:96px;align-items:start}
+.bq{margin-top:38px;padding:26px 30px;border-left:2px solid var(--cyan);background:var(--c08)}
+.bq p{font-family:'Manrope',sans-serif;font-size:19px;font-weight:700;color:var(--wh);line-height:1.4;letter-spacing:-0.01em}
+.btbl{border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.brow{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid rgba(255,255,255,.08)}
+.brow:last-child{border-bottom:none}
+.bc{padding:22px 28px;border-right:1px solid rgba(255,255,255,.08)}
+.bc:last-child{border-right:none}
+.bc--w{background:rgba(255,70,70,.06)}
+.bc--r{background:rgba(0,200,255,.06)}
+.bc-l{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;display:block}
+.bc--w .bc-l{color:rgba(255,100,100,.8)}
+.bc--r .bc-l{color:var(--cyan)}
+.bc--w p{font-family:'Manrope',sans-serif;font-size:15px;font-weight:600;color:#a0a8b8;text-decoration:line-through;text-decoration-color:rgba(255,80,80,.5)}
+.bc--r p{font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;color:#f0f3f9}
+
+/* ── AIOS ────────────────────────── */
+.aios-w{margin-top:76px}
+.aios-r{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--lnc);background:var(--ink2);position:relative;overflow:hidden}
+.aios-sc{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,200,255,.065),transparent);animation:sc 4s linear infinite}
+@keyframes sc{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.ac2{padding:34px 22px;border-right:1px solid var(--ln);position:relative;z-index:1;text-align:center;transition:background .25s}
+.ac2:last-child{border-right:none}
+.ac2:hover{background:var(--c08)}
+.ac2-s{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--cyan);letter-spacing:.12em;margin-bottom:14px;display:block}
+.ac2-i{width:34px;height:34px;margin:0 auto 12px;color:var(--cyan);opacity:.75}
+.ac2-i svg{width:100%;height:100%}
+.ac2-n{font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;margin-bottom:6px;letter-spacing:-0.01em}
+.ac2-d{font-size:11px;color:var(--g1);line-height:1.55}
+.aios-lbl{display:flex;justify-content:center;padding:16px 0;position:relative}
+.aios-lbl::before{content:'';position:absolute;top:50%;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,var(--c35),transparent)}
+.aios-lbl span{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--cyan);letter-spacing:.13em;text-transform:uppercase;background:var(--ink);padding:4px 16px;position:relative;z-index:1;border:1px solid var(--lnc)}
+
+/* ── DELIVER ─────────────────────── */
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln)}
+.di{background:var(--ink1);padding:42px 38px;position:relative;overflow:hidden;transition:background .25s}
+.di:hover{background:rgba(0,200,255,.025)}
+.di-n{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--g2);letter-spacing:.12em;margin-bottom:22px;display:block}
+.di-bar{width:30px;height:2px;background:var(--cyan);margin-bottom:18px;transition:width .4s}
+.di:hover .di-bar{width:60px}
+.di h3{font-family:'Manrope',sans-serif;font-size:23px;font-weight:800;margin-bottom:9px;letter-spacing:-0.02em}
+.di p{font-size:14px;color:var(--g1);line-height:1.73}
+
+/* ── CHART ───────────────────────── */
+.ch-g{display:grid;grid-template-columns:1fr 1fr;gap:96px;align-items:center}
+.ch-box{border:1px solid var(--ln);background:var(--ink2);padding:38px}
+.ch-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;padding-bottom:18px;border-bottom:1px solid var(--ln)}
+.ch-top span{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:.12em;text-transform:uppercase}
+.leg{display:flex;gap:14px}
+.leg-i{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--g1);font-family:'DM Sans',sans-serif}
+.leg-d{width:8px;height:8px;border-radius:50%}
+.ch-h{position:relative;height:250px}
+.ml{display:flex;flex-direction:column}
+.mr{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--ln)}
+.mr:last-child{border-bottom:none}
+.mr-l{font-size:14px;color:var(--g1);font-family:'DM Sans',sans-serif}
+.mr-v{font-family:'Manrope',sans-serif;font-size:27px;font-weight:900;color:var(--cyan);letter-spacing:-0.03em}
+.mr-b{width:100%;height:2px;background:var(--ln);margin-top:8px}
+.mr-f{height:100%;background:var(--cyan);width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+/* ── DIFF ────────────────────────── */
+.df-g{display:grid;grid-template-columns:1fr 1fr;gap:96px;align-items:start}
+.df-l{display:flex;flex-direction:column}
+.dr{display:flex;gap:18px;padding:26px 0;border-bottom:1px solid var(--ln);align-items:flex-start;transition:padding-left .2s}
+.dr:first-child{padding-top:0}
+.dr:last-child{border-bottom:none}
+.dr:hover{padding-left:6px}
+.dr-n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--cyan);flex-shrink:0;margin-top:2px;letter-spacing:.08em}
+.dr h4{font-family:'Manrope',sans-serif;font-size:19px;font-weight:800;margin-bottom:5px;letter-spacing:-0.02em}
+.dr p{font-size:14px;color:var(--g1);line-height:1.68}
+
+.df-v{border:1px solid var(--lnc);background:var(--ink2);overflow:hidden}
+.df-vh{padding:18px 22px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:7px}
+.df-vd{width:8px;height:8px;border-radius:50%}
+.df-vt{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--g1);letter-spacing:.12em;margin-left:auto}
+.df-nodes{padding:36px 30px;display:flex;flex-direction:column}
+.sn-c{border:1px solid var(--ln);padding:13px 18px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;transition:border-color .2s}
+.sn-c:hover{border-color:var(--c35)}
+.sn-name{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700}
+.sn-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--cyan);letter-spacing:.1em;padding:3px 8px;border:1px solid var(--lnc);background:var(--c08)}
+.sn-conn{width:1px;height:18px;background:var(--c35);margin:0 0 0 28px;position:relative}
+.sn-conn::after{content:'';position:absolute;bottom:-4px;left:50%;width:5px;height:5px;border-right:1px solid var(--cyan);border-bottom:1px solid var(--cyan);transform:translateX(-50%) rotate(45deg)}
+
+/* ── SQUADS ──────────────────────── */
+.sq-g{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sq-c{border:1px solid var(--ln);padding:42px 34px;position:relative;overflow:hidden;transition:border-color .25s}
+.sq-c:hover{border-color:var(--c15)}
+.sq-str{position:absolute;top:0;left:0;right:0;height:2px;background:var(--cyan);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.sq-c:hover .sq-str{transform:scaleX(1)}
+.sq-n{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--cyan);letter-spacing:.14em;margin-bottom:18px;display:block}
+.sq-c h3{font-family:'Manrope',sans-serif;font-size:30px;font-weight:900;margin-bottom:26px;letter-spacing:-0.025em}
+.sq-ul{list-style:none;display:flex;flex-direction:column}
+.sq-ul li{font-size:14px;color:var(--g1);padding:11px 0;border-bottom:1px solid var(--ln);line-height:1.5;display:flex;gap:11px;align-items:flex-start;font-family:'DM Sans',sans-serif}
+.sq-ul li:last-child{border-bottom:none}
+.sq-ul li::before{content:'';width:4px;height:4px;background:var(--cyan);border-radius:50%;flex-shrink:0;margin-top:6px}
+
+/* ── SOBRE ───────────────────────── */
+.sb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln)}
+.sb-c{background:var(--ink1);padding:50px 42px;transition:background .25s}
+.sb-c:hover{background:rgba(0,200,255,.02)}
+.sb-ic{width:52px;height:52px;border:1px solid var(--lnc);display:flex;align-items:center;justify-content:center;color:var(--cyan);margin-bottom:26px}
+.sb-c h3{font-family:'Manrope',sans-serif;font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-0.02em}
+.sb-role{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--cyan);letter-spacing:.12em;margin-bottom:16px;display:block;text-transform:uppercase}
+.sb-c p{font-size:14px;color:var(--g1);line-height:1.73;font-family:'DM Sans',sans-serif}
+
+/* ── SOBRE REDESIGN ──────────────── */
+.sobre-hero{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid var(--ln);min-height:360px;margin-bottom:1px;
+}
+.sobre-left{
+  padding:64px 60px;display:flex;flex-direction:column;justify-content:center;
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(0,200,255,.07) 0%,transparent 60%),var(--ink2);
+  border-right:1px solid var(--ln);
+}
+.sobre-left::before{
+  content:'';position:absolute;top:-60px;left:-60px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,200,255,.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.sobre-left-tag{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--cyan);letter-spacing:.16em;text-transform:uppercase;
+  margin-bottom:22px;display:flex;align-items:center;gap:10px;
+}
+.sobre-left-tag::before{content:'';width:24px;height:1px;background:var(--cyan)}
+.sobre-left h2{
+  font-family:'Manrope',sans-serif;font-size:clamp(34px,3.5vw,52px);
+  font-weight:900;letter-spacing:-0.03em;line-height:1.05;margin-bottom:20px;
+}
+.sobre-left h2 em{font-style:normal;color:var(--cyan)}
+.sobre-left p{font-size:16px;color:var(--g1);line-height:1.75;max-width:400px;margin-bottom:36px}
+.sobre-left-stats{display:flex;gap:36px}
+.sl-stat{}
+.sl-stat-v{
+  font-family:'Manrope',sans-serif;font-size:36px;font-weight:900;
+  color:var(--wh);letter-spacing:-0.04em;line-height:1;display:block;margin-bottom:4px;
+}
+.sl-stat-v em{color:var(--cyan);font-style:normal}
+.sl-stat-l{font-size:11px;color:var(--g1);letter-spacing:.02em}
+
+.sobre-right{
+  display:flex;flex-direction:column;justify-content:center;gap:0;
+  background:var(--ink2);
+}
+.sobre-pillar{
+  padding:28px 40px;border-bottom:1px solid var(--ln);
+  display:flex;align-items:flex-start;gap:20px;
+  transition:background .2s;cursor:default;
+}
+.sobre-pillar:last-child{border-bottom:none}
+.sobre-pillar:hover{background:rgba(0,200,255,.04)}
+.sp-num{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--cyan);letter-spacing:.1em;flex-shrink:0;margin-top:3px;
+  width:20px;
+}
+.sp-body h4{
+  font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;
+  margin-bottom:5px;letter-spacing:-0.02em;color:var(--wh);
+}
+.sp-body p{font-size:13px;color:var(--g1);line-height:1.6}
+.sp-tag{
+  margin-left:auto;flex-shrink:0;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--cyan);letter-spacing:.1em;padding:3px 10px;
+  border:1px solid var(--lnc);background:var(--c08);white-space:nowrap;
+}
+
+.sobre-bottom{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--ln);border:1px solid var(--ln);border-top:none;
+}
+.sb2{
+  background:var(--ink1);padding:36px 36px;
+  display:flex;flex-direction:column;gap:12px;
+  position:relative;overflow:hidden;transition:background .25s;
+}
+.sb2:hover{background:rgba(0,200,255,.025)}
+.sb2::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--cyan);transform:scaleX(0);transform-origin:left;
+  transition:transform .4s cubic-bezier(.4,0,.2,1);
+}
+.sb2:hover::before{transform:scaleX(1)}
+.sb2-icon{
+  width:40px;height:40px;border:1px solid var(--lnc);
+  display:flex;align-items:center;justify-content:center;color:var(--cyan);
+}
+.sb2-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--cyan);letter-spacing:.13em;text-transform:uppercase;
+}
+.sb2 h4{
+  font-family:'Manrope',sans-serif;font-size:18px;font-weight:800;
+  letter-spacing:-0.02em;color:var(--wh);
+}
+.sb2 p{font-size:13px;color:var(--g1);line-height:1.65}
+
+@media(max-width:920px){
+  .sobre-hero{grid-template-columns:1fr}
+  .sobre-left{padding:48px 32px}
+  .sobre-right{border-top:1px solid var(--ln)}
+  .sobre-bottom{grid-template-columns:1fr}
+}
+
+/* ── CTA ─────────────────────────── */
+.cta-sec{padding:156px 0;text-align:center;background:var(--ink1);border-top:1px solid var(--ln);position:relative;overflow:hidden}
+.cta-gl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:560px;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,200,255,.065) 0%,transparent 65%)}
+.cta-sec h2{font-family:'Manrope',sans-serif;font-size:clamp(38px,5.8vw,80px);max-width:840px;margin:0 auto 18px;font-weight:900;letter-spacing:-0.03em}
+.cta-sec h2 .ac{color:var(--cyan)}
+.cta-sec p{font-size:18px;color:var(--g1);max-width:490px;margin:0 auto 46px;line-height:1.75;font-family:'DM Sans',sans-serif}
+.cta-fine{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--g2);margin-top:18px;letter-spacing:.07em}
+
+/* ── FOOTER ──────────────────────── */
+footer{padding:38px 0;border-top:1px solid var(--ln)}
+.ft{max-width:1180px;margin:0 auto;padding:0 40px;display:flex;align-items:center;justify-content:space-between}
+.ft-copy{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--g2);letter-spacing:.06em}
+.ft-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--cyan);letter-spacing:.15em}
+
+/* ── SCROLL REVEAL ───────────────── */
+.sr{opacity:0;transform:translateY(22px);transition:opacity .62s cubic-bezier(.4,0,.2,1),transform .62s cubic-bezier(.4,0,.2,1)}
+.sr.v{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.07s}.d2{transition-delay:.14s}.d3{transition-delay:.21s}
+.d4{transition-delay:.28s}.d5{transition-delay:.35s}.d6{transition-delay:.42s}
+
+/* ── RESPONSIVE ──────────────────── */
+@media(max-width:920px){
+  .W,.nav-i,.ft,.stats-i,.hero{padding-left:20px;padding-right:20px}
+  .nav-links{display:none}
+  .stats-i{grid-template-columns:1fr 1fr}
+  .pg{grid-template-columns:1fr}
+  .bel-g{grid-template-columns:1fr;gap:44px}
+  .aios-r{grid-template-columns:repeat(3,1fr)}
+  .dg{grid-template-columns:1fr 1fr}
+  .ch-g{grid-template-columns:1fr;gap:44px}
+  .df-g{grid-template-columns:1fr;gap:44px}
+  .sq-g{grid-template-columns:1fr}
+  .sb-g{grid-template-columns:1fr}
+}
+@media(max-width:580px){
+  .dg{grid-template-columns:1fr}
+  .aios-r{grid-template-columns:repeat(2,1fr)}
+  .si{padding:26px 18px}
+  .si-v{font-size:38px}
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- ─── NAV ──────────────────────── -->
+<nav>
+  <div class="nav-i">
+
+    <!-- LOGO: "Three" white + power icon cyan + "N" cyan (Manrope Bold) -->
+    <a href="#" class="logo-link">
+      <svg width="196" height="38" viewBox="0 0 196 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ThreeON">
+        <!--
+          Font metrics for Manrope Bold at 32px, baseline at y=30:
+          "Three" ~91px wide
+          Power icon: ~28px wide, centered at x=105, height matches cap-height
+          "N" starts at x=133
+        -->
+
+        <!-- "Three" in white Manrope Bold -->
+        <text x="0" y="30"
+          font-family="Manrope, sans-serif"
+          font-weight="800"
+          font-size="32"
+          fill="#FFFFFF"
+          letter-spacing="-0.6">Three</text>
+
+        <!--
+          POWER BUTTON ICON (replaces the "O"):
+          - Circle centered at (105, 18), radius 12
+          - Arc with gap at top (~±38° from 12 o'clock)
+          - Vertical line from (105,4) to (105,18)
+          Gap endpoints:
+            x = 105 ± 12·sin(38°) = 105 ± 7.39 → 112.39 and 97.61
+            y = 18 - 12·cos(38°) = 18 - 9.45 = 8.55
+          Arc: M 112.39 8.55 A 12 12 0 1 1 97.61 8.55
+          (large-arc=1, sweep=1 → clockwise large arc, completing the circle minus the gap)
+        -->
+        <g>
+          <!-- circle arc with gap at top -->
+          <path
+            d="M 112.39 8.55 A 12 12 0 1 1 97.61 8.55"
+            stroke="#00c8ff"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            fill="none"/>
+          <!-- vertical line through gap -->
+          <line
+            x1="105" y1="4"
+            x2="105" y2="18"
+            stroke="#00c8ff"
+            stroke-width="2.6"
+            stroke-linecap="round"/>
+        </g>
+
+        <!-- "N" in cyan Manrope Bold — positioned right after the icon -->
+        <text x="122" y="30"
+          font-family="Manrope, sans-serif"
+          font-weight="800"
+          font-size="32"
+          fill="#00c8ff"
+          letter-spacing="-0.6">N</text>
+      </svg>
+    </a>
+
+    <ul class="nav-links">
+
+      <!-- PROBLEMA -->
+      <li>
+        <a href="#problema">Problema <span class="arr"></span></a>
+        <div class="nav-drop">
+          <div class="nd-head">
+            <span class="nd-head-label">Diagnóstico</span>
+            <div class="nd-head-title">Por que sua operação trava</div>
+            <div class="nd-head-sub">Os 4 gargalos que custam receita todo dia</div>
+          </div>
+          <div class="nd-items">
+            <a class="nd-item" href="#problema">
+              <span class="nd-item-num">01</span>
+              <div class="nd-item-text"><h5>Leads sendo perdidos</h5><p>Demora no atendimento e ausência de follow-up eliminam vendas antes de começar</p></div>
+            </a>
+            <a class="nd-item" href="#problema">
+              <span class="nd-item-num">02</span>
+              <div class="nd-item-text"><h5>Operação desorganizada</h5><p>Dados em WhatsApp, planilhas e e-mail sem visibilidade real do pipeline</p></div>
+            </a>
+            <a class="nd-item" href="#problema">
+              <span class="nd-item-num">03</span>
+              <div class="nd-item-text"><h5>Dependência de pessoas-chave</h5><p>Se o vendedor sai, a operação para. Crescimento limitado a um indivíduo</p></div>
+            </a>
+            <a class="nd-item" href="#problema">
+              <span class="nd-item-num">04</span>
+              <div class="nd-item-text"><h5>Crescimento travado</h5><p>Sem sistema, escalar exige contratar mais — mas o problema não é mão de obra</p></div>
+            </a>
+          </div>
+          <div class="nd-footer">
+            <a href="#problema">Ver diagnóstico completo <span>→</span></a>
+          </div>
+        </div>
+      </li>
+
+      <!-- AIOS -->
+      <li>
+        <a href="#aios">AIOS <span class="arr"></span></a>
+        <div class="nav-drop">
+          <div class="nd-head">
+            <span class="nd-head-label">AI Operating System</span>
+            <div class="nd-head-title">O sistema que conecta tudo</div>
+            <div class="nd-head-sub">6 camadas integradas com IA no centro</div>
+          </div>
+          <div class="nd-items">
+            <a class="nd-item" href="#aios">
+              <span class="nd-item-num">01</span>
+              <div class="nd-item-text"><h5>Entrada centralizada</h5><p>Ads, WhatsApp e formulários em um único fluxo organizado</p></div>
+            </a>
+            <a class="nd-item" href="#aios">
+              <span class="nd-item-num">02</span>
+              <div class="nd-item-text"><h5>IA + CRM</h5><p>Qualificação automática e pipeline com dados em tempo real</p></div>
+            </a>
+            <a class="nd-item" href="#aios">
+              <span class="nd-item-num">03</span>
+              <div class="nd-item-text"><h5>Comercial estruturado</h5><p>Vendedores com scripts, contexto e priorização inteligente</p></div>
+            </a>
+            <a class="nd-item" href="#aios">
+              <span class="nd-item-num">04</span>
+              <div class="nd-item-text"><h5>Automação + Gestão</h5><p>Fluxos sem erro humano e dashboard com visibilidade total</p></div>
+            </a>
+          </div>
+          <div class="nd-footer">
+            <a href="#aios">Ver arquitetura completa <span>→</span></a>
+          </div>
+        </div>
+      </li>
+
+      <!-- SOLUÇÃO -->
+      <li>
+        <a href="#solucao">Solução <span class="arr"></span></a>
+        <div class="nav-drop">
+          <div class="nd-head">
+            <span class="nd-head-label">Componentes</span>
+            <div class="nd-head-title">O que você recebe na prática</div>
+            <div class="nd-head-sub">Sistema integrado — não ferramentas avulsas</div>
+          </div>
+          <div class="nd-items">
+            <a class="nd-item" href="#solucao">
+              <span class="nd-item-num">01</span>
+              <div class="nd-item-text"><h5>Tráfego Pago + CRM</h5><p>Campanhas integradas ao pipeline com rastreamento completo de ROI</p></div>
+            </a>
+            <a class="nd-item" href="#solucao">
+              <span class="nd-item-num">02</span>
+              <div class="nd-item-text"><h5>Agente de IA</h5><p>Atendimento automático no WhatsApp 24h — qualifica e agenda sem equipe</p></div>
+            </a>
+            <a class="nd-item" href="#solucao">
+              <span class="nd-item-num">03</span>
+              <div class="nd-item-text"><h5>Automações + Dashboard</h5><p>Fluxos eliminando tarefas manuais e visibilidade real da operação</p></div>
+            </a>
+            <a class="nd-item" href="#solucao">
+              <span class="nd-item-num">04</span>
+              <div class="nd-item-text"><h5>Integrações totais</h5><p>Todos os sistemas conectados — dados fluem sem planilha paralela</p></div>
+            </a>
+          </div>
+          <div class="nd-footer">
+            <a href="#solucao">Ver todos os componentes <span>→</span></a>
+          </div>
+        </div>
+      </li>
+
+      <!-- RESULTADOS -->
+      <li>
+        <a href="#resultados">Resultados <span class="arr"></span></a>
+        <div class="nav-drop">
+          <div class="nd-head">
+            <span class="nd-head-label">Impacto real</span>
+            <div class="nd-head-title">O que muda com estrutura</div>
+            <div class="nd-head-sub">Métricas operacionais e de negócio pós-AIOS</div>
+          </div>
+          <div class="nd-items">
+            <a class="nd-item" href="#resultados">
+              <span class="nd-item-num" style="color:#00c8ff;font-size:13px;font-family:'Manrope',sans-serif;font-weight:800">+35%</span>
+              <div class="nd-item-text"><h5>Taxa de conversão</h5><p>Mais leads virando clientes com qualificação automática e follow-up</p></div>
+            </a>
+            <a class="nd-item" href="#resultados">
+              <span class="nd-item-num" style="color:#00c8ff;font-size:13px;font-family:'Manrope',sans-serif;font-weight:800">+60%</span>
+              <div class="nd-item-text"><h5>Retorno sobre mídia</h5><p>Tráfego e CRM integrados eliminam desperdício e aumentam ROAS</p></div>
+            </a>
+            <a class="nd-item" href="#resultados">
+              <span class="nd-item-num" style="color:#00c8ff;font-size:13px;font-family:'Manrope',sans-serif;font-weight:800">−50%</span>
+              <div class="nd-item-text"><h5>Custo operacional</h5><p>Automações reduzem tarefas manuais e dependência de equipe operacional</p></div>
+            </a>
+            <a class="nd-item" href="#resultados">
+              <span class="nd-item-num" style="color:#00c8ff;font-size:13px;font-family:'Manrope',sans-serif;font-weight:800">24h</span>
+              <div class="nd-item-text"><h5>Atendimento ativo</h5><p>Agente de IA responde, qualifica e agenda sem custo de hora extra</p></div>
+            </a>
+          </div>
+          <div class="nd-footer">
+            <a href="#resultados">Ver gráficos e dados <span>→</span></a>
+          </div>
+        </div>
+      </li>
+
+      <!-- SOBRE -->
+      <li>
+        <a href="#sobre">Sobre <span class="arr"></span></a>
+        <div class="nav-drop">
+          <div class="nd-head">
+            <span class="nd-head-label">ThreeON</span>
+            <div class="nd-head-title">A empresa que liga o sistema</div>
+            <div class="nd-head-sub">Do diagnóstico ao funcionando — IA, processo e resultado.</div>
+          </div>
+          <div class="nd-items">
+            <a class="nd-item" href="#sobre">
+              <span class="nd-item-num">01</span>
+              <div class="nd-item-text"><h5>Não vendemos horas</h5><p>Cada projeto termina com sistema funcionando — sem escopo aberto ou entrega parcial</p></div>
+            </a>
+            <a class="nd-item" href="#sobre">
+              <span class="nd-item-num">02</span>
+              <div class="nd-item-text"><h5>IA no centro, não na borda</h5><p>Inteligência artificial é a espinha dorsal de toda arquitetura que construímos</p></div>
+            </a>
+            <a class="nd-item" href="#sobre">
+              <span class="nd-item-num">03</span>
+              <div class="nd-item-text"><h5>Sistema que escala com você</h5><p>Do diagnóstico à implementação completa — tráfego, IA, CRM e automação integrados</p></div>
+            </a>
+          </div>
+          <div class="nd-footer">
+            <a href="#cta">Agendar diagnóstico <span>→</span></a>
+          </div>
+        </div>
+      </li>
+
+    </ul>
+    <a href="#cta" class="nbtn">Agendar diagnóstico</a>
+  </div>
+</nav>
+
+<!-- grid bg -->
+<div class="hg"></div>
+
+<!-- ─── HERO ─────────────────────── -->
+<div class="hero-outer">
+  <div class="hrad"></div>
+  <div class="hero">
+    <div style="margin-bottom:34px" class="sr">
+      <span class="chip"><span class="dot"></span>AI Operating System — AIOS</span>
+    </div>
+    <h1 class="sr d1">
+      Empresas que escalam<br>
+      não contratam<br>
+      <span class="ac">mais gente.</span><br>
+      <span class="thin">Elas constroem infraestrutura.</span>
+    </h1>
+    <p class="hero-sub sr d2">
+      A ThreeON implementa sistemas de inteligência artificial que fazem sua operação rodar, vender e crescer — com previsibilidade, sem depender de esforço individual.
+    </p>
+    <div class="hero-act sr d3">
+      <a href="#cta" class="btn">
+        Agendar diagnóstico gratuito
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── STATS ─────────────────────── -->
+<div class="stats-bar">
+  <div class="stats-i">
+    <div class="si sr"><span class="si-v" data-target="35" data-suffix="%+">0%+</span><div class="si-l">Aumento médio em taxa de conversão</div></div>
+    <div class="si sr d1"><span class="si-v" data-target="60" data-suffix="%+">0%+</span><div class="si-l">Melhora de ROAS em campanhas integradas</div></div>
+    <div class="si sr d2"><span class="si-v" data-target="50" data-suffix="%-">0%-</span><div class="si-l">Redução de custo operacional com automação</div></div>
+    <div class="si sr d3"><span class="si-v">24h</span><div class="si-l">Operação ativa com agente de IA sem interrupção</div></div>
+  </div>
+</div>
+
+<!-- ─── PROBLEMA ──────────────────── -->
+<section class="sec" id="problema">
+  <div class="W">
+    <div class="sh sr">
+      <span class="chip"><span class="dot"></span>O diagnóstico</span>
+      <h2>Seu negócio está perdendo<br>dinheiro por onde não vê.</h2>
+      <p>Não é falta de lead. Não é equipe ruim. É ausência de sistema — e isso custa mais do que qualquer investimento em marketing.</p>
+    </div>
+    <div class="pg">
+      <div class="pc sr">
+        <span class="pc-n">01 — AQUISIÇÃO</span>
+        <div class="pc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>Leads sendo perdidos</h3>
+        <p>Demora no atendimento, ausência de follow-up e lead esfriando antes de virar venda. Cada hora de atraso na resposta reduz a conversão em até 80%. Receita indo embora todos os dias.</p>
+        <div class="pc-line"></div>
+      </div>
+      <div class="pc sr d1">
+        <span class="pc-n">02 — PROCESSO</span>
+        <div class="pc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+        <h3>Operação desorganizada</h3>
+        <p>Informações espalhadas em WhatsApp, planilhas e e-mail. Pipeline sem visibilidade real. Decisões tomadas no feeling — sem dado, sem rastreamento, sem controle.</p>
+        <div class="pc-line"></div>
+      </div>
+      <div class="pc sr d2">
+        <span class="pc-n">03 — ESCALA</span>
+        <div class="pc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3>Dependência de pessoas-chave</h3>
+        <p>Se o vendedor sair, a operação para. Se o gestor viaja, nada avança. Crescimento limitado pelo que um indivíduo consegue executar — não pelo potencial real do negócio.</p>
+        <div class="pc-line"></div>
+      </div>
+      <div class="pc sr d3">
+        <span class="pc-n">04 — CRESCIMENTO</span>
+        <div class="pc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <h3>Crescimento travado</h3>
+        <p>Você chega num teto porque não tem estrutura. A lógica atual exige contratar mais gente para crescer — mas o problema não é mão de obra. É ausência de sistema e integração.</p>
+        <div class="pc-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── QUEBRA DE CRENÇA ───────────── -->
+<section class="sec alt" id="crenca">
+  <div class="W">
+    <div class="bel-g">
+      <div>
+        <div class="sh sr">
+          <span class="chip"><span class="dot"></span>Reframe estratégico</span>
+          <h2>O problema não é<br>o que você pensa.</h2>
+          <p>A maioria das empresas trata sintoma sem tocar na causa real. O diagnóstico precisa ser preciso antes de qualquer solução.</p>
+        </div>
+        <div class="bq sr d1">
+          <p>"Você não tem um problema de leads. Você tem um problema de conversão e de processo."</p>
+        </div>
+      </div>
+      <div class="btbl sr d2">
+        <div class="brow"><div class="bc bc--w"><span class="bc-l">O que parece</span><p>Falta tráfego e mais leads</p></div><div class="bc bc--r"><span class="bc-l">A causa real</span><p>Baixa conversão do que já chega</p></div></div>
+        <div class="brow"><div class="bc bc--w"><span class="bc-l">O que parece</span><p>Falta equipe comercial maior</p></div><div class="bc bc--r"><span class="bc-l">A causa real</span><p>Falta sistema, automação e processo</p></div></div>
+        <div class="brow"><div class="bc bc--w"><span class="bc-l">O que parece</span><p>Precisa de mais ferramentas</p></div><div class="bc bc--r"><span class="bc-l">A causa real</span><p>Precisa de integração e governança</p></div></div>
+        <div class="brow"><div class="bc bc--w"><span class="bc-l">O que parece</span><p>IA é complexidade desnecessária</p></div><div class="bc bc--r"><span class="bc-l">A causa real</span><p>IA é o que viabiliza escala real</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── AIOS ──────────────────────── -->
+<section class="sec" id="aios">
+  <div class="W">
+    <div class="sh shc sr">
+      <span class="chip"><span class="dot"></span>A Solução</span>
+      <h2>AIOS — AI Operating System</h2>
+      <p>Sistema integrado que conecta cada etapa da sua operação comercial — da entrada do lead ao fechamento, com inteligência artificial no centro.</p>
+    </div>
+    <div class="aios-w sr d1">
+      <div class="aios-r">
+        <div class="aios-sc"></div>
+        <div class="ac2"><span class="ac2-s">01</span><div class="ac2-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div class="ac2-n">Entrada</div><div class="ac2-d">Ads, WhatsApp e formulários centralizados</div></div>
+        <div class="ac2"><span class="ac2-s">02</span><div class="ac2-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div><div class="ac2-n">IA</div><div class="ac2-d">Qualificação, atendimento e triagem automáticos</div></div>
+        <div class="ac2"><span class="ac2-s">03</span><div class="ac2-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div class="ac2-n">CRM</div><div class="ac2-d">Pipeline organizado, rastreado e priorizado</div></div>
+        <div class="ac2"><span class="ac2-s">04</span><div class="ac2-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="ac2-n">Comercial</div><div class="ac2-d">Vendedores com dados e contexto completo</div></div>
+        <div class="ac2"><span class="ac2-s">05</span><div class="ac2-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg></div><div class="ac2-n">Automação</div><div class="ac2-d">Fluxos e integrações sem erro humano</div></div>
+        <div class="ac2"><span class="ac2-s">06</span><div class="ac2-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg></div><div class="ac2-n">Gestão</div><div class="ac2-d">Dashboard com visibilidade total da operação</div></div>
+      </div>
+      <div class="aios-lbl"><span>TUDO INTEGRADO — TUDO RASTREÁVEL — TUDO ESCALÁVEL</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── DELIVERABLES ──────────────── -->
+<section class="sec alt" id="solucao">
+  <div class="W">
+    <div class="sh sr">
+      <span class="chip"><span class="dot"></span>Componentes do sistema</span>
+      <h2>O que você recebe<br>na prática.</h2>
+      <p>Não entregamos ferramentas isoladas. Implementamos um sistema que opera como uma unidade — ou não implementamos.</p>
+    </div>
+    <div class="dg">
+      <div class="di sr"><span class="di-n">01</span><div class="di-bar"></div><h3>Tráfego Pago</h3><p>Campanhas para gerar demanda qualificada. Meta e Google integrados ao CRM para rastreamento completo de ROI por canal, campanha e lead.</p></div>
+      <div class="di sr d1"><span class="di-n">02</span><div class="di-bar"></div><h3>CRM Completo</h3><p>Pipeline configurado para o seu processo de venda. Histórico de interações, automações de status e visibilidade em tempo real de cada oportunidade.</p></div>
+      <div class="di sr d2"><span class="di-n">03</span><div class="di-bar"></div><h3>Agente de IA</h3><p>Atendimento automático no WhatsApp que qualifica, responde e agenda — 24 horas por dia, sem custo fixo de equipe e sem perda de lead.</p></div>
+      <div class="di sr d3"><span class="di-n">04</span><div class="di-bar"></div><h3>Automações</h3><p>Fluxos que eliminam tarefas manuais. Follow-up programado, notificações de prioridade, transferências entre etapas e alertas de anomalia.</p></div>
+      <div class="di sr d4"><span class="di-n">05</span><div class="di-bar"></div><h3>Dashboards</h3><p>Painéis com os indicadores que importam. Conversão, custo por lead, ROAS por canal e projeção de receita com dados reais e atualizados.</p></div>
+      <div class="di sr d5"><span class="di-n">06</span><div class="di-bar"></div><h3>Integrações</h3><p>Todos os sistemas conectados entre si. Dados fluindo em tempo real para que cada área tome decisões com contexto completo.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── RESULTADOS + CHART ─────────── -->
+<section class="sec" id="resultados">
+  <div class="W">
+    <div class="ch-g">
+      <div class="sr">
+        <div class="ch-box">
+          <div class="ch-top">
+            <span>Indicadores operacionais — antes vs. depois</span>
+            <div class="leg">
+              <div class="leg-i"><div class="leg-d" style="background:var(--cyan)"></div>Depois do AIOS</div>
+              <div class="leg-i"><div class="leg-d" style="background:var(--g2)"></div>Antes</div>
+            </div>
+          </div>
+          <div class="ch-h"><canvas id="mc"></canvas></div>
+        </div>
+      </div>
+      <div class="sr d2">
+        <div class="sh" style="margin-bottom:38px">
+          <span class="chip"><span class="dot"></span>Resultados reais</span>
+          <h2>O que muda quando<br>você tem estrutura.</h2>
+        </div>
+        <div class="ml">
+          <div><div class="mr"><span class="mr-l">Receita por lead captado</span><span class="mr-v">+35%</span></div><div class="mr-b"><div class="mr-f" data-w="70"></div></div></div>
+          <div><div class="mr"><span class="mr-l">Retorno sobre investimento em mídia</span><span class="mr-v">+60%</span></div><div class="mr-b"><div class="mr-f" data-w="85"></div></div></div>
+          <div><div class="mr"><span class="mr-l">Custo por operação automatizada</span><span class="mr-v">−50%</span></div><div class="mr-b"><div class="mr-f" data-w="60"></div></div></div>
+          <div><div class="mr"><span class="mr-l">Cobertura de atendimento sem equipe</span><span class="mr-v">100%</span></div><div class="mr-b"><div class="mr-f" data-w="100"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── DIFERENCIAIS ──────────────── -->
+<section class="sec alt" id="diferenciais">
+  <div class="W">
+    <div class="df-g">
+      <div>
+        <div class="sh sr">
+          <span class="chip"><span class="dot"></span>Por que ThreeON</span>
+          <h2>Não somos mais<br>uma agência.</h2>
+          <p>Agências entregam serviços. A ThreeON implementa sistemas. Essa distinção define modelo de trabalho, entrega e resultado.</p>
+        </div>
+        <div class="df-l">
+          <div class="dr sr"><span class="dr-n">01</span><div><h4>AI First, não AI Last</h4><p>IA não é adicional — é a base de toda a arquitetura. Cada processo começa com inteligência artificial como pilar central de funcionamento.</p></div></div>
+          <div class="dr sr d1"><span class="dr-n">02</span><div><h4>Sistema, não serviço isolado</h4><p>Não entregamos tráfego, CRM ou automação em separado. Entregamos infraestrutura integrada que funciona como uma unidade coesa.</p></div></div>
+          <div class="dr sr d2"><span class="dr-n">03</span><div><h4>Foco exclusivo em faturamento</h4><p>Cada decisão técnica é avaliada pelo impacto em receita. Não implementamos tecnologia por tecnologia — implementamos para crescer.</p></div></div>
+          <div class="dr sr d3"><span class="dr-n">04</span><div><h4>Redução de dependência humana</h4><p>A meta é uma operação que roda sem depender de pessoas-chave. Crescimento sem escalar headcount na mesma proporção.</p></div></div>
+          <div class="dr sr d4"><span class="dr-n">05</span><div><h4>Estratégia com execução própria</h4><p>Não só consultoria. Implementamos do zero ao funcionando — código, automação, IA e processo executados internamente.</p></div></div>
+        </div>
+      </div>
+      <div class="df-v sr d2">
+        <div class="df-vh">
+          <div class="df-vd" style="background:#ff5f57"></div>
+          <div class="df-vd" style="background:#febc2e;margin-left:6px"></div>
+          <div class="df-vd" style="background:#28c840;margin-left:6px"></div>
+          <span class="df-vt">AIOS — ARCHITECTURE VIEW</span>
+        </div>
+        <div class="df-nodes">
+          <div class="sn-c"><span class="sn-name">Tráfego Pago</span><span class="sn-tag">ENTRADA</span></div>
+          <div class="sn-conn"></div>
+          <div class="sn-c"><span class="sn-name">Agente de IA</span><span class="sn-tag">QUALIFICAÇÃO</span></div>
+          <div class="sn-conn"></div>
+          <div class="sn-c"><span class="sn-name">CRM + Pipeline</span><span class="sn-tag">GESTÃO</span></div>
+          <div class="sn-conn"></div>
+          <div class="sn-c"><span class="sn-name">Follow-up Automático</span><span class="sn-tag">NURTURING</span></div>
+          <div class="sn-conn"></div>
+          <div class="sn-c"><span class="sn-name">Equipe Comercial</span><span class="sn-tag">FECHAMENTO</span></div>
+          <div class="sn-conn"></div>
+          <div class="sn-c" style="border-color:var(--c35)"><span class="sn-name" style="color:var(--cyan)">Dashboard de Gestão</span><span class="sn-tag">VISIBILIDADE</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SQUADS ────────────────────── -->
+<section class="sec" id="squads">
+  <div class="W">
+    <div class="sh sr">
+      <span class="chip"><span class="dot"></span>Estrutura interna</span>
+      <h2>Três frentes.<br>Uma operação.</h2>
+      <p>A ThreeON opera com squads especializados que trabalham em conjunto para implementar o sistema completo de forma integrada.</p>
+    </div>
+    <div class="sq-g">
+      <div class="sq-c sr"><div class="sq-str"></div><span class="sq-n">SQUAD 01</span><h3>Marketing</h3><ul class="sq-ul"><li>Estratégia de aquisição e geração de demanda qualificada</li><li>Campanhas de tráfego pago — Meta Ads e Google Ads</li><li>Conteúdo e posicionamento de autoridade no mercado</li><li>Integração com CRM para rastreamento de ROI por canal</li></ul></div>
+      <div class="sq-c sr d2"><div class="sq-str"></div><span class="sq-n">SQUAD 02</span><h3>Comercial</h3><ul class="sq-ul"><li>Processo e script de vendas consultivas de alto ticket</li><li>Atendimento com IA no WhatsApp — qualificação 24h</li><li>Follow-up automático em múltiplos pontos de contato</li><li>Qualificação, priorização e distribuição de pipeline</li></ul></div>
+      <div class="sq-c sr d4"><div class="sq-str"></div><span class="sq-n">SQUAD 03</span><h3>Operacional</h3><ul class="sq-ul"><li>Arquitetura e implementação do sistema AIOS</li><li>Automações, fluxos e integrações técnicas</li><li>CRM, dashboards e infraestrutura de dados</li><li>Onboarding, documentação e governança operacional</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SOBRE ──────────────────────── -->
+<section class="sec alt" id="sobre">
+  <div class="W">
+
+    <!-- HERO DA SEÇÃO: manifesto + pilares -->
+    <div class="sobre-hero sr">
+
+      <!-- ESQUERDA: proposta da ThreeON -->
+      <div class="sobre-left">
+        <div class="sobre-left-tag">ThreeON</div>
+        <h2>
+          A empresa que<br>
+          liga o <em>sistema</em><br>
+          que você não tem.
+        </h2>
+        <p>
+          A ThreeON não entrega relatório. Não faz reunião de alinhamento. Entra na operação, instala o sistema e sai com tudo rodando. IA, processo e resultado — do zero ao funcionando.
+        </p>
+        <div class="sobre-left-stats">
+          <div class="sl-stat">
+            <span class="sl-stat-v"><em>AI</em> First</span>
+            <div class="sl-stat-l">Filosofia de produto</div>
+          </div>
+          <div class="sl-stat">
+            <span class="sl-stat-v">3<em>×</em></span>
+            <div class="sl-stat-l">Frentes integradas</div>
+          </div>
+          <div class="sl-stat">
+            <span class="sl-stat-v">0<em>→</em>∞</span>
+            <div class="sl-stat-l">Do setup ao escalar</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIREITA: pilares de diferenciação -->
+      <div class="sobre-right">
+        <div class="sobre-pillar">
+          <span class="sp-num">01</span>
+          <div class="sp-body">
+            <h4>Não vendemos horas. Vendemos resultado.</h4>
+            <p>Cada projeto começa com diagnóstico real e termina com sistema funcionando. Sem escopo aberto, sem entrega parcial.</p>
+          </div>
+          <span class="sp-tag">MÉTODO</span>
+        </div>
+        <div class="sobre-pillar">
+          <span class="sp-num">02</span>
+          <div class="sp-body">
+            <h4>IA no centro, não na borda.</h4>
+            <p>A inteligência artificial não é um extra que adicionamos. É a espinha dorsal de toda arquitetura que construímos.</p>
+          </div>
+          <span class="sp-tag">FILOSOFIA</span>
+        </div>
+        <div class="sobre-pillar">
+          <span class="sp-num">03</span>
+          <div class="sp-body">
+            <h4>Uma empresa que escala com você.</h4>
+            <p>O sistema que entregamos cresce junto com o seu negócio. Não precisa contratar de novo a cada novo patamar.</p>
+          </div>
+          <span class="sp-tag">ESCALA</span>
+        </div>
+        <div class="sobre-pillar">
+          <span class="sp-num">04</span>
+          <div class="sp-body">
+            <h4>Tudo integrado ou não fazemos.</h4>
+            <p>Não implementamos partes. O AIOS funciona como sistema completo — ou não faz sentido. Essa é nossa linha.</p>
+          </div>
+          <span class="sp-tag">PADRÃO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: 3 capacidades da ThreeON -->
+    <div class="sobre-bottom">
+      <div class="sb2 sr">
+        <div class="sb2-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <span class="sb2-label">Capacidade 01</span>
+        <h4>Diagnóstico e estratégia</h4>
+        <p>Mapeamos onde sua operação sangra, quanto custa e qual é o sistema mínimo necessário para reverter isso. Sem achismo.</p>
+      </div>
+      <div class="sb2 sr d2">
+        <div class="sb2-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>
+        </div>
+        <span class="sb2-label">Capacidade 02</span>
+        <h4>Implementação técnica completa</h4>
+        <p>Código, automação, IA, CRM, dashboards e integrações — tudo executado internamente, do zero ao funcionando em produção.</p>
+      </div>
+      <div class="sb2 sr d4">
+        <div class="sb2-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <span class="sb2-label">Capacidade 03</span>
+        <h4>Geração de demanda previsível</h4>
+        <p>Campanhas de mídia paga integradas ao sistema de vendas. Cada real investido em tráfego com rastreamento real de retorno.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── CTA FINAL ─────────────────── -->
+<section class="cta-sec" id="cta">
+  <div class="cta-gl"></div>
+  <div class="W" style="position:relative;z-index:1">
+    <div class="sr" style="margin-bottom:34px"><span class="chip"><span class="dot"></span>Próximo passo</span></div>
+    <h2 class="sr d1">
+      Se sua empresa depende de esforço<br>
+      para crescer, ela ainda não tem<br>
+      <span class="ac">estrutura.</span>
+    </h2>
+    <p class="sr d2">Agende um diagnóstico gratuito de 30 minutos. Vamos mapear onde sua operação está perdendo dinheiro e o que um sistema AI First pode mudar.</p>
+    <a href="https://wa.me/5517000000000" class="btn sr d3" style="font-size:16px;padding:17px 34px">
+      Quero estruturar minha operação
+      <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <p class="cta-fine sr d4">DIAGNÓSTICO GRATUITO — SEM COMPROMISSO</p>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────── -->
+<footer>
+  <div class="ft">
+    <!-- Footer logo -->
+    <svg width="176" height="34" viewBox="0 0 176 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="27" font-family="Manrope,sans-serif" font-weight="800" font-size="28" fill="#FFFFFF" letter-spacing="-0.5">Three</text>
+      <g>
+        <path d="M 101.64 7.67 A 10.5 10.5 0 1 1 90.36 7.67" stroke="#00c8ff" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+        <line x1="96" y1="3.5" x2="96" y2="16" stroke="#00c8ff" stroke-width="2.3" stroke-linecap="round"/>
+      </g>
+      <text x="110" y="27" font-family="Manrope,sans-serif" font-weight="800" font-size="28" fill="#00c8ff" letter-spacing="-0.5">N</text>
+    </svg>
+    <span class="ft-copy">© 2026 ThreeON. Todos os direitos reservados.</span>
+    <span class="ft-tag">AI FIRST</span>
+  </div>
+</footer>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/* SCROLL REVEAL */
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');obs.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -36px 0px'});
+document.querySelectorAll('.sr').forEach(el=>obs.observe(el));
+
+/* COUNTERS */
+const cob=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,t=+el.dataset.target,sf=el.dataset.suffix||'';if(!t)return;let s=0;const go=ts=>{if(!s)s=ts;const p=Math.min((ts-s)/1500,1),ez=1-Math.pow(1-p,3);el.textContent=Math.round(ez*t)+sf;if(p<1)requestAnimationFrame(go)};requestAnimationFrame(go);cob.unobserve(el)})},{threshold:.6});
+document.querySelectorAll('[data-target]').forEach(el=>cob.observe(el));
+
+/* METRIC BARS */
+const bob=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;e.target.querySelectorAll('.mr-f').forEach(b=>{b.style.width=b.dataset.w+'%'});bob.unobserve(e.target)})},{threshold:.3});
+const ml=document.querySelector('.ml');if(ml)bob.observe(ml);
+
+/* CHART */
+let built=false;
+const cb=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting||built)return;built=true;mk();cb.unobserve(e.target)})},{threshold:.25});
+const ce=document.getElementById('mc');if(ce)cb.observe(ce);
+function mk(){
+  new Chart(document.getElementById('mc').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Resp. Lead','Follow-up','Pipeline','Qualificação','Automação'],
+      datasets:[
+        {label:'Depois do AIOS',data:[98,95,100,88,94],backgroundColor:'#00c8ff',borderRadius:3,borderWidth:0},
+        {label:'Antes',data:[22,18,12,31,4],backgroundColor:'#343d52',borderRadius:3,borderWidth:0}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:1100,easing:'easeOutCubic'},
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:'#0f1320',borderColor:'#343d52',borderWidth:1,titleColor:'#f0f3f9',bodyColor:'#7e8aa0',titleFont:{family:'IBM Plex Mono',size:10},bodyFont:{family:'DM Sans',size:13},padding:12,callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y}%`}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7e8aa0',font:{family:'IBM Plex Mono',size:10}},border:{color:'rgba(255,255,255,.06)'}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7e8aa0',font:{family:'IBM Plex Mono',size:10},callback:v=>v+'%'},border:{color:'rgba(255,255,255,.06)'},max:110}
+      },
+      interaction:{mode:'index',intersect:false}
+    }
+  });
+}
+
+/* CUSTOM CURSOR */
+const cur=document.getElementById('cur');
+const ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+
+// Ring follows with smooth lerp
+function lerpCursor(){
+  rx+=(mx-rx)*.12;
+  ry+=(my-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(lerpCursor);
+}
+lerpCursor();
+
+// Hover states
+document.querySelectorAll('a,button,.btn,.nbtn,.pc,.di,.sq-c,.si').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cur.style.width='14px'; cur.style.height='14px';
+    cur.style.background='#fff'; cur.style.boxShadow='0 0 22px var(--cyan)';
+    ring.style.width='54px'; ring.style.height='54px';
+    ring.style.opacity='.2'; ring.style.borderColor='rgba(0,200,255,.5)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cur.style.width='10px'; cur.style.height='10px';
+    cur.style.background='var(--cyan)'; cur.style.boxShadow='0 0 12px var(--cyan)';
+    ring.style.width='36px'; ring.style.height='36px';
+    ring.style.opacity='.5'; ring.style.borderColor='var(--cyan)';
+  });
+});
+
+// Hide cursor when leaving window
+document.addEventListener('mouseleave',()=>{cur.style.opacity='0';ring.style.opacity='0'});
+document.addEventListener('mouseenter',()=>{cur.style.opacity='1';ring.style.opacity='.5'});
+
+// Click pulse
+document.addEventListener('mousedown',()=>{
+  ring.style.width='22px'; ring.style.height='22px';
+  ring.style.opacity='.9';
+});
+document.addEventListener('mouseup',()=>{
+  ring.style.width='36px'; ring.style.height='36px';
+  ring.style.opacity='.5';
+});
+const secs=document.querySelectorAll('section[id]'),nas=document.querySelectorAll('.nav-links a');
+/* NAV: smooth scroll with offset + dropdown close on link click */
+const NAV_H = 80;
+
+// Smooth scroll all anchor links with nav offset
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const id = a.getAttribute('href').slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if(target){
+      e.preventDefault();
+      const top = target.getBoundingClientRect().top + window.scrollY - NAV_H;
+      window.scrollTo({top, behavior:'smooth'});
+    }
+    // Close all dropdowns after click
+    document.querySelectorAll('.nav-links>li').forEach(li=>li.classList.remove('open'));
+  });
+});
+
+// Active nav highlight
+window.addEventListener('scroll',()=>{
+  let cur='';
+  secs.forEach(s=>{if(window.scrollY>=s.offsetTop-NAV_H-10)cur=s.id});
+  nas.forEach(a=>{a.style.color=a.getAttribute('href')==='#'+cur?'#f0f3f9':''});
+},{passive:true});
+</script>
+</body>
+</html>
